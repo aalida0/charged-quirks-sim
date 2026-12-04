@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Transport inputs of the two multiplets: finite-M mass splitting, exclusive decay table, c*tau (mm) per mass.
 usage: make_tables.py <outdir>  ->  <outdir>/ms_params.txt and <outdir>/tab_<rep>_M<M>.txt (charge -1 names of the transport convention)"""
-import sys
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # also works under python -I
 from ctau import delta_m_M, channel_widths, hbar, c_cm
 
 REPS = {'doublet': (.5, .5, 1.), 'triplet': (1., 0., 2.)}   # T, Y, kappa = W coupling^2 relative to the doublet
