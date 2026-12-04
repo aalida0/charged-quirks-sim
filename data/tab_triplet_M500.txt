@@ -1,0 +1,5 @@
+# charged quirk -> neutral quirk + X; Delta m = 165.7 MeV, kappa = 2.0, M0 = 499.834 GeV
+# weight = partial width / GeV (exclusive channels, static-source V-A current)
+7.303103e-17  e-  anti_nu_e
+8.585622e-18  mu-  anti_nu_mu
+3.427691e-15  pi-
