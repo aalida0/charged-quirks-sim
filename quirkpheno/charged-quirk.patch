@@ -1,8 +1,11 @@
-diff --git a/quirkcore/include/quirkcore/QuirkConfig.h b/quirkcore/include/quirkcore/QuirkConfig.h
-index c38f528..709d35a 100644
---- a/quirkcore/include/quirkcore/QuirkConfig.h
-+++ b/quirkcore/include/quirkcore/QuirkConfig.h
-@@ -4,6 +4,7 @@
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirkcore/include/quirkcore/QuirkConfig.h /home/claude/charged-quirks-sim/quirkpheno/quirkcore/include/quirkcore/QuirkConfig.h
+--- a/quirkcore/include/quirkcore/QuirkConfig.h	2026-12-04 12:46:40.090955578 +0000
++++ b/quirkcore/include/quirkcore/QuirkConfig.h	2026-12-04 12:46:40.063366288 +0000
+@@ -1,9 +1,11 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
+ #ifndef QUIRKCORE_QuirkConfig_H
+ #define QUIRKCORE_QuirkConfig_H
+ 
  // Quirk parameters, set by the /quirk/ macro commands; values are in Geant4 internal units.
  
  #include "globals.hh"
@@ -10,7 +13,7 @@ index c38f528..709d35a 100644
  #include <CLHEP/Units/SystemOfUnits.h>
  
  struct QuirkConfig {
-@@ -23,6 +24,13 @@ struct QuirkConfig {
+@@ -23,6 +25,13 @@
    G4bool moveTinySteps{true};                       // move quirks on sub-tolerance steps (head-on crossings)
    G4double crossingLength{0.};                      // shorter incoming string: restart it (0: never, experimental)
    G4bool pairProduction{false};                     // hPairProd, no Geant4 element data for PDG 17 (em0033)
@@ -24,12 +27,11 @@ index c38f528..709d35a 100644
  };
  
  #endif
-diff --git a/quirkcore/include/quirkcore/QuirkDecay.h b/quirkcore/include/quirkcore/QuirkDecay.h
-new file mode 100644
-index 0000000..c78f886
---- /dev/null
-+++ b/quirkcore/include/quirkcore/QuirkDecay.h
-@@ -0,0 +1,103 @@
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirkcore/include/quirkcore/QuirkDecay.h /home/claude/charged-quirks-sim/quirkpheno/quirkcore/include/quirkcore/QuirkDecay.h
+--- a/quirkcore/include/quirkcore/QuirkDecay.h	1970-01-01 00:00:00.000000000 +0000
++++ b/quirkcore/include/quirkcore/QuirkDecay.h	2026-12-04 12:46:40.063458804 +0000
+@@ -0,0 +1,104 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
 +#ifndef QUIRKCORE_QuirkDecay_H
 +#define QUIRKCORE_QuirkDecay_H
 +
@@ -133,11 +135,15 @@ index 0000000..c78f886
 +};
 +
 +#endif
-diff --git a/quirkcore/include/quirkcore/QuirkInfracolorForce.h b/quirkcore/include/quirkcore/QuirkInfracolorForce.h
-index d78d257..2b39aa3 100644
---- a/quirkcore/include/quirkcore/QuirkInfracolorForce.h
-+++ b/quirkcore/include/quirkcore/QuirkInfracolorForce.h
-@@ -25,6 +25,11 @@ public:
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirkcore/include/quirkcore/QuirkInfracolorForce.h /home/claude/charged-quirks-sim/quirkpheno/quirkcore/include/quirkcore/QuirkInfracolorForce.h
+--- a/quirkcore/include/quirkcore/QuirkInfracolorForce.h	2026-12-04 12:46:40.090989096 +0000
++++ b/quirkcore/include/quirkcore/QuirkInfracolorForce.h	2026-12-04 12:46:40.063513878 +0000
+@@ -1,3 +1,4 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
+ #ifndef QUIRKCORE_QuirkInfracolorForce_H
+ #define QUIRKCORE_QuirkInfracolorForce_H
+ 
+@@ -25,6 +26,11 @@
  
    void StartTracking(const G4Track* dest);
    void TrackKilled() { m_killed = true; }
@@ -149,7 +155,7 @@ index d78d257..2b39aa3 100644
    G4bool IsSourceAlive() const { return !m_reactionForce->m_killed; }
    G4bool IsSourceInitialized() const { return m_reactionForce->m_initialized; }
    G4bool HasNextStringVector() const { return !m_stringVectors.empty(); }
-@@ -64,6 +69,7 @@ private:
+@@ -64,6 +70,7 @@
    G4LorentzVector m_initU;                         // initial 4-velocity of the quirk
    G4bool m_initialized{false};                     // m_initU is set
    G4bool m_killed{false};                          // quirk was killed
@@ -157,11 +163,15 @@ index d78d257..2b39aa3 100644
    G4bool m_firstStep{false};                       // first step uses m_firstString
    std::deque<QuirkStringVector> m_stringVectors;   // vectors moving towards this quirk
    QuirkStringVector m_firstString;                 // vector used for the first step
-diff --git a/quirkcore/include/quirkcore/QuirkPhysics.h b/quirkcore/include/quirkcore/QuirkPhysics.h
-index 5afb50c..6a9c7f4 100644
---- a/quirkcore/include/quirkcore/QuirkPhysics.h
-+++ b/quirkcore/include/quirkcore/QuirkPhysics.h
-@@ -38,8 +38,11 @@ private:
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirkcore/include/quirkcore/QuirkPhysics.h /home/claude/charged-quirks-sim/quirkpheno/quirkcore/include/quirkcore/QuirkPhysics.h
+--- a/quirkcore/include/quirkcore/QuirkPhysics.h	2026-12-04 12:46:40.091005419 +0000
++++ b/quirkcore/include/quirkcore/QuirkPhysics.h	2026-12-04 12:46:40.063565236 +0000
+@@ -1,3 +1,4 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
+ #ifndef QUIRKCORE_QuirkPhysics_H
+ #define QUIRKCORE_QuirkPhysics_H
+ 
+@@ -38,8 +39,11 @@
    const G4bool m_pairProduction;
    const G4double m_crossingLength;
    const G4double m_stopThreshold;
@@ -173,11 +183,15 @@ index 5afb50c..6a9c7f4 100644
  };
  
  #endif
-diff --git a/quirkcore/include/quirkcore/QuirkTransportation.h b/quirkcore/include/quirkcore/QuirkTransportation.h
-index 7023e81..a870df2 100644
---- a/quirkcore/include/quirkcore/QuirkTransportation.h
-+++ b/quirkcore/include/quirkcore/QuirkTransportation.h
-@@ -75,6 +75,7 @@ private:
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirkcore/include/quirkcore/QuirkTransportation.h /home/claude/charged-quirks-sim/quirkpheno/quirkcore/include/quirkcore/QuirkTransportation.h
+--- a/quirkcore/include/quirkcore/QuirkTransportation.h	2026-12-04 12:46:40.091043641 +0000
++++ b/quirkcore/include/quirkcore/QuirkTransportation.h	2026-12-04 12:46:40.063615060 +0000
+@@ -1,3 +1,4 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
+ #ifndef QUIRKCORE_QuirkTransportation_H
+ #define QUIRKCORE_QuirkTransportation_H
+ 
+@@ -75,6 +76,7 @@
    G4int fNoLooperTrials{0};
    G4double fSumEnergyKilled{0.0};
    G4double fMaxEnergyKilled{0.0};
@@ -185,12 +199,11 @@ index 7023e81..a870df2 100644
    G4bool fMoveTinySteps;     // move the quirk on steps below the navigation tolerance
    G4double fCrossingLength;  // incoming string shorter than this: restart it (0: never)
  };
-diff --git a/quirkcore/src/QuirkDecay.cc b/quirkcore/src/QuirkDecay.cc
-new file mode 100644
-index 0000000..14c7481
---- /dev/null
-+++ b/quirkcore/src/QuirkDecay.cc
-@@ -0,0 +1,282 @@
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirkcore/src/QuirkDecay.cc /home/claude/charged-quirks-sim/quirkpheno/quirkcore/src/QuirkDecay.cc
+--- a/quirkcore/src/QuirkDecay.cc	1970-01-01 00:00:00.000000000 +0000
++++ b/quirkcore/src/QuirkDecay.cc	2026-12-04 12:46:40.063675156 +0000
+@@ -0,0 +1,283 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
 +#include "quirkcore/QuirkDecay.h"
 +#include <cstdio>
 +#include <cstdlib>
@@ -473,11 +486,15 @@ index 0000000..14c7481
 +  m_change.ProposeLocalEnergyDeposit(0.);
 +  return &m_change;
 +}
-diff --git a/quirkcore/src/QuirkInfracolorForce.cc b/quirkcore/src/QuirkInfracolorForce.cc
-index d16e5cd..a41b9e0 100644
---- a/quirkcore/src/QuirkInfracolorForce.cc
-+++ b/quirkcore/src/QuirkInfracolorForce.cc
-@@ -36,6 +36,14 @@ void QuirkInfracolorForce::StartTracking(const G4Track* dest) {
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirkcore/src/QuirkInfracolorForce.cc /home/claude/charged-quirks-sim/quirkpheno/quirkcore/src/QuirkInfracolorForce.cc
+--- a/quirkcore/src/QuirkInfracolorForce.cc	2026-12-04 12:46:40.091120365 +0000
++++ b/quirkcore/src/QuirkInfracolorForce.cc	2026-12-04 12:46:40.064654721 +0000
+@@ -1,3 +1,4 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
+ #include "quirkcore/QuirkInfracolorForce.h"
+ 
+ #include "G4Track.hh"
+@@ -36,6 +37,14 @@
    if (dest->GetCurrentStepNumber() != 0)
      return;
  
@@ -492,7 +509,7 @@ index d16e5cd..a41b9e0 100644
    // stale state from an earlier event: clear both ends together
    if (m_initialized || m_killed || m_reactionForce->m_killed) {
      Clear();
-@@ -85,6 +93,7 @@ void QuirkInfracolorForce::Clear() {
+@@ -85,6 +94,7 @@
    m_initU.set(0, 0, 0, 0);
    m_initialized = false;
    m_killed = false;
@@ -500,11 +517,15 @@ index d16e5cd..a41b9e0 100644
    m_firstStep = false;
    m_stringVectors.clear();
    m_firstString.set(0, 0, 0, 0);
-diff --git a/quirkcore/src/QuirkMessenger.cc b/quirkcore/src/QuirkMessenger.cc
-index 3ebc6c6..f14a262 100644
---- a/quirkcore/src/QuirkMessenger.cc
-+++ b/quirkcore/src/QuirkMessenger.cc
-@@ -5,6 +5,7 @@
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirkcore/src/QuirkMessenger.cc /home/claude/charged-quirks-sim/quirkpheno/quirkcore/src/QuirkMessenger.cc
+--- a/quirkcore/src/QuirkMessenger.cc	2026-12-04 12:46:40.091133226 +0000
++++ b/quirkcore/src/QuirkMessenger.cc	2026-12-04 12:46:40.064866208 +0000
+@@ -1,3 +1,4 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
+ #include "quirkcore/QuirkMessenger.h"
+ 
+ #include "G4UIdirectory.hh"
+@@ -5,6 +6,7 @@
  #include "G4UIcmdWithADoubleAndUnit.hh"
  #include "G4UIcmdWithAnInteger.hh"
  #include "G4UIcmdWithABool.hh"
@@ -512,7 +533,7 @@ index 3ebc6c6..f14a262 100644
  #include "G4Exception.hh"
  #include "G4ios.hh"
  
-@@ -37,6 +38,8 @@ QuirkMessenger::QuirkMessenger(QuirkConfig& cfg) : m_cfg(cfg) {
+@@ -37,6 +39,8 @@
    add(dimCmd(this, "/quirk/maxRadius", "Envelope radius, quirks killed outside (<= 0: never).", "cm", "Length"));
    add(dimCmd(this, "/quirk/maxZ", "Envelope half length, quirks killed outside (<= 0: never).", "cm", "Length"));
    add(dimCmd(this, "/quirk/stopThreshold", "Partner kinetic energy below which the pair counts as stopped.", "MeV", "Energy"));
@@ -521,7 +542,7 @@ index 3ebc6c6..f14a262 100644
    add(dimCmd(this, "/quirk/crossingLength", "Restart the string below this length (0: never, experimental).", "mm", "Length"));
    {
      auto c = withStates(new G4UIcmdWithADouble("/quirk/charge", this));
-@@ -65,7 +68,12 @@ QuirkMessenger::QuirkMessenger(QuirkConfig& cfg) : m_cfg(cfg) {
+@@ -65,7 +69,12 @@
      c->SetGuidance("Verbosity.");
      add(c);
    }
@@ -535,7 +556,7 @@ index 3ebc6c6..f14a262 100644
      auto c = withStates(new G4UIcmdWithABool(name, this));
      c->SetGuidance("Boolean switch, see QuirkConfig.h.");
      add(c);
-@@ -114,6 +122,14 @@ void QuirkMessenger::SetNewValue(G4UIcommand* cmd, G4String value) {
+@@ -114,6 +123,14 @@
      m_cfg.moveTinySteps = G4UIcommand::ConvertToBool(value);
    else if (n == "pairProduction")
      m_cfg.pairProduction = G4UIcommand::ConvertToBool(value);
@@ -550,7 +571,7 @@ index 3ebc6c6..f14a262 100644
  }
  
  G4String QuirkMessenger::GetCurrentValue(G4UIcommand* cmd) {
-@@ -151,5 +167,13 @@ G4String QuirkMessenger::GetCurrentValue(G4UIcommand* cmd) {
+@@ -151,5 +168,13 @@
      return G4UIcommand::ConvertToString(m_cfg.moveTinySteps);
    if (n == "pairProduction")
      return G4UIcommand::ConvertToString(m_cfg.pairProduction);
@@ -564,18 +585,18 @@ index 3ebc6c6..f14a262 100644
 +    return m_cfg.decayTable;
    return "";
  }
-diff --git a/quirkcore/src/QuirkPhysics.cc b/quirkcore/src/QuirkPhysics.cc
-index 9a37819..45d27de 100644
---- a/quirkcore/src/QuirkPhysics.cc
-+++ b/quirkcore/src/QuirkPhysics.cc
-@@ -1,5 +1,6 @@
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirkcore/src/QuirkPhysics.cc /home/claude/charged-quirks-sim/quirkpheno/quirkcore/src/QuirkPhysics.cc
+--- a/quirkcore/src/QuirkPhysics.cc	2026-12-04 12:46:40.091143211 +0000
++++ b/quirkcore/src/QuirkPhysics.cc	2026-12-04 12:46:40.064960852 +0000
+@@ -1,5 +1,7 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
  #include "quirkcore/QuirkPhysics.h"
  #include "quirkcore/Quirk.h"
 +#include "quirkcore/QuirkDecay.h"
  #include "quirkcore/QuirkStringStore.h"
  #include "quirkcore/QuirkTransportation.h"
  #include "quirkcore/QuirkWatcher.h"
-@@ -44,13 +45,25 @@ QuirkPhysics::QuirkPhysics(const QuirkConfig& p)
+@@ -44,13 +46,25 @@
        m_pairProduction(p.pairProduction),
        // must stay well below the first string, else the restart repeats at production
        m_crossingLength(std::min(p.crossingLength, 0.1 * m_firstStringLength)),
@@ -602,7 +623,7 @@ index 9a37819..45d27de 100644
    G4cout << "QuirkPhysics: PDG " << m_pdg << " mass " << m_mass / CLHEP::GeV << " GeV, charge "
           << m_charge / CLHEP::eplus << " e, Lambda " << std::sqrt(m_stringForce * CLHEP::hbarc) / CLHEP::eV
           << " eV (string force " << m_stringForce / (CLHEP::MeV / CLHEP::mm) << " MeV/mm), first string length "
-@@ -77,13 +90,29 @@ void QuirkPhysics::ConstructParticle() {
+@@ -77,13 +91,29 @@
    }
    m_quirk = new Quirk("quirk", m_mass, m_charge, m_pdg);
    m_antiQuirk = new Quirk("antiquirk", m_mass, -m_charge, -m_pdg);
@@ -633,7 +654,7 @@ index 9a37819..45d27de 100644
      G4ProcessManager* pmanager = q->GetProcessManager();
      if (nullptr == pmanager) {
        G4Exception("QuirkPhysics::ConstructProcess", "QuirkConfiguration", FatalException,
-@@ -96,13 +125,20 @@ void QuirkPhysics::ConstructProcess() {
+@@ -96,13 +126,20 @@
      auto transport = new QuirkTransportation(m_verbose, m_moveTinySteps, m_crossingLength);
      transport->SetThresholdTrials(m_looperTrials);
      pmanager->AddProcess(transport, -1, 0, 0);
@@ -660,17 +681,17 @@ index 9a37819..45d27de 100644
      if (m_verbose > 1) {
        pmanager->DumpInfo();
      }
-diff --git a/quirkcore/src/QuirkTransportation.cc b/quirkcore/src/QuirkTransportation.cc
-index 52685a4..2029bcf 100644
---- a/quirkcore/src/QuirkTransportation.cc
-+++ b/quirkcore/src/QuirkTransportation.cc
-@@ -1,3 +1,5 @@
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirkcore/src/QuirkTransportation.cc /home/claude/charged-quirks-sim/quirkpheno/quirkcore/src/QuirkTransportation.cc
+--- a/quirkcore/src/QuirkTransportation.cc	2026-12-04 12:46:40.091162191 +0000
++++ b/quirkcore/src/QuirkTransportation.cc	2026-12-04 12:46:40.065030341 +0000
+@@ -1,3 +1,6 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
 +#include <cstdio>
 +#include <cstdlib>
  #include "quirkcore/QuirkTransportation.h"
  #include "quirkcore/QuirkTrackStatus.h"
  #include "quirkcore/QuirkHyperbolaStepper.h"
-@@ -5,6 +7,14 @@
+@@ -5,6 +8,14 @@
  #include "quirkcore/Quirk.h"
  
  #include "G4ios.hh"
@@ -685,7 +706,7 @@ index 52685a4..2029bcf 100644
  
  #include "G4ProductionCutsTable.hh"
  #include "G4ChordFinder.hh"
-@@ -117,6 +127,16 @@ G4double QuirkTransportation::AlongStepGetPhysicalInteractionLength(const G4Trac
+@@ -117,6 +128,16 @@
    fPreviousSftOrigin = startPosition;
    fPreviousSafety = currentSafety;
  
@@ -702,7 +723,7 @@ index 52685a4..2029bcf 100644
    // end-of-step quantities
    G4double geometryStepLength = aFieldTrack.GetCurveLength();
    fTransportEndPosition = aFieldTrack.GetPosition();
-@@ -174,6 +194,13 @@ G4VParticleChange* QuirkTransportation::AlongStepDoIt(const G4Track& track, cons
+@@ -174,6 +195,13 @@
    G4double deltaProperTime = deltaTime * (track.GetDynamicParticle()->GetMass() / track.GetTotalEnergy());
    fParticleChange.ProposeProperTime(track.GetProperTime() + deltaProperTime);
  
@@ -716,7 +737,7 @@ index 52685a4..2029bcf 100644
    // kill a particle stuck looping in the field
    if (fParticleIsLooping) {
      G4double endEnergy = fTransportEndKineticEnergy;
-@@ -280,7 +307,9 @@ void QuirkTransportation::StartTracking(G4Track* aTrack) {
+@@ -280,7 +308,9 @@
  void QuirkTransportation::EndTracking() {
    // killed by anything (envelope, time cut, user actions): the partner must not wait for it
    if (nullptr != fCurrentTrack && !QuirkTrackStatus::isSuspended(fCurrentTrack)) {
@@ -727,11 +748,15 @@ index 52685a4..2029bcf 100644
    }
    fCurrentTrack = nullptr;
    G4VProcess::EndTracking();
-diff --git a/quirkcore/src/QuirkWatcher.cc b/quirkcore/src/QuirkWatcher.cc
-index 4569233..3677443 100644
---- a/quirkcore/src/QuirkWatcher.cc
-+++ b/quirkcore/src/QuirkWatcher.cc
-@@ -82,7 +82,7 @@ G4VParticleChange* QuirkWatcher::PostStepDoIt(const G4Track& track, const G4Step
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirkcore/src/QuirkWatcher.cc /home/claude/charged-quirks-sim/quirkpheno/quirkcore/src/QuirkWatcher.cc
+--- a/quirkcore/src/QuirkWatcher.cc	2026-12-04 12:46:40.091175197 +0000
++++ b/quirkcore/src/QuirkWatcher.cc	2026-12-04 12:46:40.065086688 +0000
+@@ -1,3 +1,4 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
+ #include "quirkcore/QuirkWatcher.h"
+ #include "quirkcore/QuirkTrackStatus.h"
+ #include "quirkcore/QuirkStringStore.h"
+@@ -82,7 +83,7 @@
        }
      }
    }
@@ -740,11 +765,15 @@ index 4569233..3677443 100644
      string.TrackKilled();
    }
  
-diff --git a/quirksim/include/Actions.hh b/quirksim/include/Actions.hh
-index eed5226..5bc7158 100644
---- a/quirksim/include/Actions.hh
-+++ b/quirksim/include/Actions.hh
-@@ -26,8 +26,11 @@ struct OutBuffers {
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirksim/include/Actions.hh /home/claude/charged-quirks-sim/quirkpheno/quirksim/include/Actions.hh
+--- a/quirksim/include/Actions.hh	2026-12-04 12:46:40.091228048 +0000
++++ b/quirksim/include/Actions.hh	2026-12-04 12:46:40.065142386 +0000
+@@ -1,3 +1,4 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
+ #ifndef QSIM_Actions_hh
+ #define QSIM_Actions_hh
+ 
+@@ -26,8 +27,11 @@
    // events ntuple
    G4int evt, genEvt, nCross;
    G4double vx, vy, vz, cpu, wall, maxSep;
@@ -757,7 +786,7 @@ index eed5226..5bc7158 100644
    std::vector<G4int> h_q, h_vol, h_det, h_layer, h_nsteps;
    std::vector<G4double> h_x0, h_y0, h_z0, h_t0, h_x1, h_y1, h_z1, h_t1, h_px, h_py, h_pz, h_dE, h_len;
    std::vector<G4int> tw_det, tw_ieta, tw_iphi;
-@@ -62,6 +65,10 @@ public:
+@@ -62,6 +66,10 @@
      G4int reason{kAlive};
      std::vector<G4double> tExit, edepDet;
      G4int openHit{-1}, openVol{-1};
@@ -768,7 +797,7 @@ index eed5226..5bc7158 100644
    };
    struct Hit {
      G4int q, vol, nsteps{0};
-@@ -80,6 +87,8 @@ public:
+@@ -80,6 +88,8 @@
    G4double maxSep{0};
    G4int nCross{0}, crossSign{0};
    long stepCount[2]{0, 0};
@@ -777,7 +806,7 @@ index eed5226..5bc7158 100644
  
  private:
    RunAction* m_run;
-@@ -94,6 +103,7 @@ public:
+@@ -94,6 +104,7 @@
  
  private:
    void quirkStep(const G4Step* step, int i);
@@ -785,11 +814,15 @@ index eed5226..5bc7158 100644
    EventAction* m_ev;
  };
  
-diff --git a/quirksim/src/Actions.cc b/quirksim/src/Actions.cc
-index c465ab7..0053d70 100644
---- a/quirksim/src/Actions.cc
-+++ b/quirksim/src/Actions.cc
-@@ -6,6 +6,7 @@
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirksim/src/Actions.cc /home/claude/charged-quirks-sim/quirkpheno/quirksim/src/Actions.cc
+--- a/quirksim/src/Actions.cc	2026-12-04 12:46:40.091303727 +0000
++++ b/quirksim/src/Actions.cc	2026-12-04 12:46:40.065206849 +0000
+@@ -1,3 +1,4 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
+ #include "Actions.hh"
+ #include "Geometry.hh"
+ #include "PrimaryGenerator.hh"
+@@ -6,6 +7,7 @@
  
  #include "quirkcore/Quirk.h"
  #include "quirkcore/QuirkStringStore.h"
@@ -797,7 +830,7 @@ index c465ab7..0053d70 100644
  #include "quirkcore/QuirkTrackStatus.h"
  
  #include "G4AnalysisManager.hh"
-@@ -37,8 +38,10 @@ namespace {
+@@ -37,8 +39,10 @@
  }  // namespace
  
  void OutBuffers::clear() {
@@ -810,7 +843,7 @@ index c465ab7..0053d70 100644
                    &h_x0, &h_y0, &h_z0, &h_t0, &h_x1, &h_y1, &h_z1, &h_t1, &h_px, &h_py, &h_pz, &h_dE, &h_len, &tw_e,
                    &tw_eq})
      v->clear();
-@@ -60,12 +63,18 @@ RunAction::RunAction() {
+@@ -60,12 +64,18 @@
    for (const char* n : {"vx", "vy", "vz", "cpu", "wall", "maxSep"})
      am->CreateNtupleDColumn(n);
    const std::pair<const char*, std::vector<G4double>*> dv[] = {
@@ -830,7 +863,7 @@ index c465ab7..0053d70 100644
        {"h_x0", &b.h_x0},       {"h_y0", &b.h_y0},     {"h_z0", &b.h_z0},         {"h_t0", &b.h_t0},
        {"h_x1", &b.h_x1},       {"h_y1", &b.h_y1},     {"h_z1", &b.h_z1},         {"h_t1", &b.h_t1},
        {"h_px", &b.h_px},       {"h_py", &b.h_py},     {"h_pz", &b.h_pz},         {"h_dE", &b.h_dE},
-@@ -138,6 +147,10 @@ void EventAction::BeginOfEventAction(const G4Event*) {
+@@ -138,6 +148,10 @@
      x.edepDet.assign(g.dets.size(), 0.);
    }
    hits.clear();
@@ -841,7 +874,7 @@ index c465ab7..0053d70 100644
    eDet.assign(g.dets.size(), 0.);
    eDetSens.assign(g.dets.size(), 0.);
    towers.clear();
-@@ -160,6 +173,11 @@ void EventAction::EndOfEventAction(const G4Event* ev) {
+@@ -160,6 +174,11 @@
    const G4ThreeVector vtx = info ? info->vertex : G4ThreeVector();
  
    for (const auto& x : q) {
@@ -853,7 +886,7 @@ index c465ab7..0053d70 100644
      b.q_pdg.push_back(x.pdg);
      b.q_px0.push_back(x.p0.px());
      b.q_py0.push_back(x.p0.py());
-@@ -181,11 +199,41 @@ void EventAction::EndOfEventAction(const G4Event* ev) {
+@@ -181,11 +200,41 @@
      b.q_edep.push_back(x.edep);
      b.q_path.push_back(x.path);
      b.q_reason.push_back(x.reason);
@@ -895,7 +928,7 @@ index c465ab7..0053d70 100644
    for (const auto& h : hits) {
      b.h_q.push_back(h.q);
      b.h_vol.push_back(h.vol);
-@@ -240,6 +288,8 @@ void SteppingAction::UserSteppingAction(const G4Step* step) {
+@@ -240,6 +289,8 @@
      quirkStep(step, def->GetPDGEncoding() > 0 ? 0 : 1);
      return;
    }
@@ -904,7 +937,7 @@ index c465ab7..0053d70 100644
    const G4double e = step->GetTotalEnergyDeposit();
    if (e > 0) {
      const G4StepPoint* pre = step->GetPreStepPoint();
-@@ -278,6 +328,26 @@ void SteppingAction::quirkStep(const G4Step* step, int i) {
+@@ -278,6 +329,26 @@
    }
    ++Q.steps;
    ++m_ev->stepCount[i];
@@ -931,7 +964,7 @@ index c465ab7..0053d70 100644
    G4TrackStatus status = t->GetTrackStatus();
    // the maximum track time also applies to quirks; EndTracking frees the partner
    if (c.maxTime > 0 && post->GetGlobalTime() > c.maxTime && status != fStopAndKill) {
-@@ -311,8 +381,8 @@ void SteppingAction::quirkStep(const G4Step* step, int i) {
+@@ -311,8 +382,8 @@
        Q.tExit[b] = Q.tEnd;
    }
  
@@ -942,7 +975,7 @@ index c465ab7..0053d70 100644
      if (Q.openVol != vol) {
        EventAction::Hit h;
        h.q = i;
-@@ -352,7 +422,14 @@ void SteppingAction::quirkStep(const G4Step* step, int i) {
+@@ -352,7 +423,14 @@
      }
    }
  
@@ -958,7 +991,7 @@ index c465ab7..0053d70 100644
      if (post->GetPhysicalVolume() == nullptr)
        Q.reason = kWorld;
      else if ((qc.maxRadius > 0 && x.perp() > qc.maxRadius) || (qc.maxZ > 0 && std::abs(x.z()) > qc.maxZ))
-@@ -385,12 +462,50 @@ void SteppingAction::quirkStep(const G4Step* step, int i) {
+@@ -385,12 +463,50 @@
    }
  }
  
@@ -1010,11 +1043,15 @@ index c465ab7..0053d70 100644
      return fKill;
    return stackManager->GetDefaultClassification();
  }
-diff --git a/quirksim/src/PrimaryGenerator.cc b/quirksim/src/PrimaryGenerator.cc
-index f13ec38..50118d5 100644
---- a/quirksim/src/PrimaryGenerator.cc
-+++ b/quirksim/src/PrimaryGenerator.cc
-@@ -28,7 +28,10 @@
+diff -ruN -x CHANGES.md -x charged-quirk.patch pr_v/quirksim/src/PrimaryGenerator.cc /home/claude/charged-quirks-sim/quirkpheno/quirksim/src/PrimaryGenerator.cc
+--- a/quirksim/src/PrimaryGenerator.cc	2026-12-04 12:46:40.091330217 +0000
++++ b/quirksim/src/PrimaryGenerator.cc	2026-12-04 12:46:40.065263108 +0000
+@@ -1,3 +1,4 @@
++// Modified (A. Alida, 2026) from QuirkPheno d91cb27 (Apache-2.0): charged-quirk decay with string handover; see quirkpheno/CHANGES.md
+ #include "PrimaryGenerator.hh"
+ #include "QSimConfig.hh"
+ #include "QuirkSetup.hh"
+@@ -28,7 +29,10 @@
  
  namespace {
    G4Mutex readerMutex = G4MUTEX_INITIALIZER;

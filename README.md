@@ -5,8 +5,9 @@ terminating non-helical tracks, recasts of the ATLAS disappearing-track and mono
 Doublet and triplet signals come from two FeynRules NLO-QCD UFO models (`models/`).
 
 **Based on the public QuirkPheno code** (github.com/tvami/QuirkPheno, Apache-2.0, pinned commit `d91cb27`): the Geant4 quirk transport is
-QuirkPheno unchanged except for one patch (`quirkpheno/charged-quirk.patch`: decay of the charged quirk with string handover to the neutral one,
-proper-time hazard columns in the output tree, PDG ids 17 charged / 18 neutral). The patch is a derivative work and stays Apache-2.0. Please cite
+QuirkPheno with our changes (decay of the charged quirk with string handover to the neutral one, proper-time hazard columns in the output tree,
+ids 17 charged / 18 neutral). The sources needed to build it are included in `quirkpheno/` with the upstream `LICENSE` and `NOTICE`, a notice in each modified file,
+`CHANGES.md` and the full diff `charged-quirk.patch`; they stay Apache-2.0. Please cite
 
 > T. A. Vámi, *Constraints on quirks from a Geant4-based reinterpretation of the CMS search for heavy stable charged particles*, arXiv:2611.10273.
 
@@ -17,7 +18,7 @@ Everything else here (decay inputs, sample preparation, recasts) is new code.
 | Directory | Content |
 |---|---|
 | `models/` | `DiracDoubletEW_FR_NLO_UFO`, `DiracTripletEW_FR_NLO_UFO` (FeynRules + NLOCT, QCD counterterms, 5F massless, Cabibbo angle kept) |
-| `quirkpheno/` | patch against QuirkPheno `d91cb27` |
+| `quirkpheno/` | QuirkPheno `d91cb27` sources (`quirkcore`, `quirksim`) with our changes, `CHANGES.md`, `charged-quirk.patch` (diff against upstream) |
 | `decay/` | `ctau.py` (one-loop mass splitting, exclusive decay widths), `make_tables.py` (writes the transport inputs) |
 | `data/` | `ms_params.txt` (Δm, cτ per mass and multiplet), `tab_<rep>_M<M>.txt` (decay tables), `ufo_sigma_K.csv` (σ_LO, σ_NLO-QCD, K) |
 | `xsec/` | `ufo_xsec.sh`: LO and fixed-order NLO cross section of one channel, appends to `ufo_sigma_K.csv` |
@@ -31,19 +32,17 @@ Channels: `dy` (Q⁺Q⁻), `w` (Q Q̄⁰ via W*), `nn` (doublet Q⁰Q̄⁰ via Z
 
 ## Requirements
 
-- QuirkPheno requirements (Geant4 11.4.1, HepMC3, Pythia8, ROOT; LCG_110 or a conda-forge equivalent) and its build.
+- Geant4 11.4.1 (`geant4-config`), HepMC3, Pythia8 (`pythia8-config`), CMake; LCG_110 or a conda-forge equivalent.
 - Python 3 with `numpy` and `uproot`; MadGraph5_aMC@NLO 3.x for `xsec/` and for generating events (the signal generation itself is not part of this repo).
 - ATLAS maps `DisappearingTrack2018-EfficiencyMaps.root` (HEPData of ATLAS-SUSY-2018-19, as packaged in llprecasting/recastingCodes); not redistributed here.
 
 ## Build
 
 ```
-git clone https://github.com/tvami/QuirkPheno && cd QuirkPheno && git checkout d91cb27
-git apply ../charged-quirks-sim/quirkpheno/charged-quirk.patch
-cmake -S . -B build && cmake --build build -j4        # quirkcore, quirksim
+cmake -S quirkpheno -B build && cmake --build build -j4        # quirkcore, quirksim, quirkgen
 ```
 
-`transport/run.sh` finds the build through `QSIM=<QuirkPheno>/build`.
+`transport/run.sh` finds the build in `build/` (override with `QSIM=<build dir>`).
 
 ## Run (one multiplet, one mass; example triplet, M = 500 GeV)
 
@@ -54,7 +53,7 @@ Ours: MG5_aMC LO, `nn23lo1`, 13 TeV, Pythia8 showers.
 S=samples/M500/triplet; mkdir -p $S                                          # sample layout <base>/M<M>/<rep>/
 prep/ufo_hepmc.py 500 $S dy raw_dy_*.hepmc3.gz                               # remap ids, pair pT > 180 GeV and eta cut, rec_dy.{hepmc3,log}
 prep/jetmet.py $S/rec_dy.hepmc3 $S/jm3_dy.npz                                # same for w (and nn for the doublet)
-QSIM=$HOME/QuirkPheno/build transport/run.sh samples triplet dy 500 "30 100 300 1000"   # Λ in eV
+transport/run.sh samples triplet dy 500 "30 100 300 1000"   # Λ in eV
 analysis/dt_recast.py samples triplet $ATLAS_DATA out/dt.csv --M 500
 analysis/pilot.py     samples triplet $ATLAS_DATA out/pilot.csv --M 500
 analysis/monojet.py   samples out/mj.csv --M 500
@@ -74,4 +73,4 @@ Cross sections: sample σ comes from the generator log and is multiplied by K = 
 - Mass splitting and widths use the one-loop splitting at finite M and exclusive static-source channels; the sensitivity to this input is not quantified.
 - The recoil filter (pair pT > 180 GeV) limits the monojet recast to MET ≥ 250 GeV; its kept fraction has not been compared with an independent sample.
 - The (Λ, Δm, representation) coverage map on the new samples and the non-helical-track backgrounds are still to be done.
-- Licence of the new code is not yet chosen (the patch inherits Apache-2.0).
+- Licence of the new code is not yet chosen (the vendored QuirkPheno sources stay Apache-2.0).
