@@ -33,6 +33,11 @@ def K(kfile, rep, ch, M):
     pts = sorted((float(r['M_GeV']), float(r['K'])) for r in csv.DictReader(open(kfile)) if r['rep'] == rep and r['ch'] == ch)
     assert pts, f'no K for {rep} {ch} in {kfile}'
     return float(np.interp(np.log(M), np.log([m for m, _ in pts]), [k for _, k in pts]))
+def xs_nlo(kfile, rep, ch, M):
+    """sigma_NLO-QCD (fb) of the channel, log-linear in M; triplet x2 (the table is one Dirac state). Normalises the samples: the generated sigma depends on the PDF set, the table does not"""
+    pts = sorted((float(r['M_GeV']), float(r['sigma_NLO_fb'])) for r in csv.DictReader(open(kfile)) if r['rep'] == rep and r['ch'] == ch)
+    assert pts, f'no sigma_NLO for {rep} {ch} in {kfile}'
+    return {'triplet': 2., 'doublet': 1.}[rep] * float(np.exp(np.interp(np.log(M), np.log([m for m, _ in pts]), np.log([s for _, s in pts]))))
 def params(data):
     """(M, rep) -> (dm GeV, ctau mm) from data/ms_params.txt"""
     p = {}

@@ -18,7 +18,7 @@ for M in [int(m) for m in ar.M.split(',')]:
         if not os.path.isdir(f'{ar.base}/M{M}/{rep}'): continue   # one multiplet per sample dir is fine
         tot = {c: 0. for c in LIM}; err = dict(tot); per = {}
         for ch in ('dy', 'w') + (('nn',) if rep == 'doublet' else ()):
-            sg, n, jm = sample(ar.base, rep, M, ch); sc = sg / n * K(KF, rep, ch, M); acc = {c: 0 for c in LIM}
+            sg, n, jm = sample(ar.base, rep, M, ch); sc = xs_nlo(KF, rep, ch, M) / n; acc = {c: 0 for c in LIM}
             for k in range(len(jm['evnum'])):
                 o = objects(jm, k, rng, 30.)
                 for c in LIM: acc[c] += passes(*o, c)

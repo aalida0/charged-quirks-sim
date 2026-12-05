@@ -57,7 +57,7 @@ for M in [int(m) for m in ar.M.split(',')]:
         keys = ('vis', 'ideal', 'presel', 'pair'); S = dict.fromkeys(keys, 0.); E2 = dict.fromkeys(keys, 0.)
         for c, (sg, n, jm) in smp.items():
             a = uproot.open(glob.glob(f'{ar.base}/out_ufo/{ar.rep}_{c}_M{M}/L{L}_c*.root')[0])['events'].arrays(BR, library='np')
-            idx = {int(e): k for k, e in enumerate(jm['evnum'])}; sc = sg / n * K(KF, ar.rep, c, M)    # fb per generated event, with K
+            idx = {int(e): k for k, e in enumerate(jm['evnum'])}; sc = xs_nlo(KF, ar.rep, c, M) / n    # fb per generated event, normalised to sigma_NLO of the channel
             for i, g in enumerate(a['genEvt'].astype(int)):
                 pt, eta, ph, met, mph = objects(jm, idx[g], rng, 20.); trig, kin = presel(TRIG, pt, eta, ph, met, mph)
                 if trig <= 0. or not kin: continue

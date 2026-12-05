@@ -39,7 +39,7 @@ for M in [int(m) for m in ar.M.split(',')]:
         S = dict.fromkeys(keys, 0.); E2 = dict.fromkeys(keys, 0.); N = dict.fromkeys(keys, 0); nep = 0
         for c, (sg, n, jm) in smp.items():
             a = uproot.open(glob.glob(f'{ar.base}/out_ufo/{ar.rep}_{c}_M{M}/L{L}_c*.root')[0])['events'].arrays(BR, library='np')
-            idx = {int(e): k for k, e in enumerate(jm['evnum'])}; sc = sg / n * K(KF, ar.rep, c, M)
+            idx = {int(e): k for k, e in enumerate(jm['evnum'])}; sc = xs_nlo(KF, ar.rep, c, M) / n
             for i, g in enumerate(a['genEvt'].astype(int)):
                 trig, kin = presel(TRIG, *objects(jm, idx[g], rng, 20.))
                 if trig <= 0. or not kin: continue

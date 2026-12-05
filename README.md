@@ -61,7 +61,7 @@ analysis/monojet.py   samples out/mj.csv --M 500
 tests/closure.py samples triplet 500
 ```
 
-Cross sections: sample σ comes from the generator log and is multiplied by K = σ_NLO-QCD/σ_LO (`data/ufo_sigma_K.csv`, log-linear in M, one K per channel).
+Cross sections: each channel is normalised to σ_NLO-QCD from `data/ufo_sigma_K.csv` (log-linear in M, triplet ×2); the sample only supplies the shape and acceptance. The generated σ is not used, because it depends on the PDF set (the AF samples, lhaid 331700, come out ≈ 1.2× the `nn23lo1` σ_LO of the table; matching does not change it).
 `data/` is regenerated with `decay/make_tables.py <dir>` and `xsec/ufo_xsec.sh <rep> <ch> <M>`.
 
 ## Open questions
