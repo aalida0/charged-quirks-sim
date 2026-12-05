@@ -46,13 +46,14 @@ cmake -S quirkpheno -B build && cmake --build build -j4        # quirkcore, quir
 
 ## Run (one multiplet, one mass; example triplet, M = 500 GeV)
 
-Input: showered HepMC3 (Asciiv3) of one channel with the quirks as final-state particles with the model ids and mass M, and `GenCrossSection` in pb.
-Ours: MG5_aMC LO, `nn23lo1`, 13 TeV, Pythia8 showers.
+Input: showered HepMC3 (Asciiv3), unit weights, any mix of channels, with the quirks as final-state particles with the model ids (or the generation ids 9900802/812 doublet,
+9900822/832/842 triplet) and mass M, and the post-matching `GenCrossSection` in pb (otherwise pass `--sigma-pb`). The converter splits the events by the final-state pair and writes
+σ_channel = σ_total × N_channel/N_total; its log compares each σ with the LO 0-jet value as a sanity check. Ours: MG5_aMC LO, MLM-matched 0+1 jets, 13 TeV, Pythia8 showers.
 
 ```
 S=samples/M500/triplet; mkdir -p $S                                          # sample layout <base>/M<M>/<rep>/
-prep/ufo_hepmc.py 500 $S dy raw_dy_*.hepmc3.gz                               # remap ids, pair pT > 180 GeV and eta cut, rec_dy.{hepmc3,log}
-prep/jetmet.py $S/rec_dy.hepmc3 $S/jm3_dy.npz                                # same for w (and nn for the doublet)
+prep/ufo_hepmc.py 500 $S raw_*.hepmc3.gz                                    # per channel (dy, w, nn): remap ids, pair pT > 180 GeV and eta cut, rec_<ch>.{hepmc3,log}
+for c in dy w nn; do [ -f $S/rec_$c.hepmc3 ] && prep/jetmet.py $S/rec_$c.hepmc3 $S/jm3_$c.npz; done
 transport/run.sh samples triplet dy 500 "30 100 300 1000"   # Λ in eV
 analysis/dt_recast.py samples triplet $ATLAS_DATA out/dt.csv --M 500
 analysis/pilot.py     samples triplet $ATLAS_DATA out/pilot.csv --M 500
