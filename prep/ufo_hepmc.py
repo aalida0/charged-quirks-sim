@@ -45,7 +45,7 @@ def convert(M, out, pt_min, fins, sigma_pb=None):
         nf = 0; sig = None; ev = None; head = True
         with (gzip.open if fin.endswith('.gz') else open)(fin, 'rt') as f:
             for l in f:
-                if head and l.startswith('HepMC::IO_GenEvent'): raise SystemExit(f'{fin}: HepMC2; convert to HepMC3 Asciiv3 first')
+                if head and l.startswith('HepMC::IO_GenEvent'): raise SystemExit(f'{fin}: HepMC2; convert to HepMC3 Asciiv3 first (prep/hepmc2to3.py)')
                 if l.startswith('E ') or l.startswith('HepMC::Asciiv3-END'):
                     if ev is not None:
                         keep, mass_ok, ch, rep = process(ev, M, pt_min); assert mass_ok, f'{fin}: quirk mass differs from M={M}'; reps.add(rep); assert len(reps) == 1, f'mixed multiplets {reps}'
