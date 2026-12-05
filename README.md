@@ -22,7 +22,7 @@ Everything else here (decay inputs, sample preparation, recasts) is new code.
 | `decay/` | `ctau.py` (one-loop mass splitting, exclusive decay widths), `make_tables.py` (writes the transport inputs) |
 | `data/` | `ms_params.txt` (Δm, cτ per mass and multiplet), `tab_<rep>_M<M>.txt` (decay tables), `ufo_sigma_K.csv` (σ_LO, σ_NLO-QCD, K) |
 | `xsec/` | `ufo_xsec.sh`: LO and fixed-order NLO cross section of one channel, appends to `ufo_sigma_K.csv` |
-| `prep/` | `ufo_hepmc.py` (model-id HepMC3 → transport ids, recoil filter, σ/N log), `jetmet.py` (anti-kT 0.4 jets, MET) |
+| `prep/` | `ufo_hepmc.py` (model-id HepMC3 → transport ids, recoil filter, σ/N log), `jetmet.py` (anti-kT 0.4 jets, MET), `hepmc2to3.py` (HepMC2 → Asciiv3), `slim.py` (keeps only what transport reads: quirks, vertex, σ) |
 | `transport/` | `run.sh`: patched Geant4 transport for a list of Λ |
 | `analysis/` | `dt_recast.py`, `pilot.py` (non-helicity), `monojet.py`, `common.py` |
 | `tests/` | `closure.py` (σ, ids, decays per event, lifetime inputs); `prep/ufo_hepmc.py --test` is the converter self-test |
