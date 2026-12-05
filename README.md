@@ -66,10 +66,10 @@ Cross sections: each channel is normalised to σ_NLO-QCD from `data/ufo_sigma_K.
 
 ## Open questions
 
-- A ~25% deficit in the quirk-chain event yield is not yet understood.
+- The earlier quirk chain fell ~25% short of the official ATLAS wino limit (631 vs 649 GeV at 0.19 ns). Same selection code at M = 500 GeV: MG5 UFO + Pythia8 quirk events and Pythia-SUSY winos agree (DY 1.94e-3 vs 1.95e-3 per generated event, W 0.88e-3 vs 1.02e-3 ± ~10%); Geant4 and straight-line decay radii agree within ~1σ (10–20%); NLO vs NLO+NLL is 3–7%. The cause is not pinned down: the old ratio quirk/wino chain was 1.06 at 500 and 0.80 at 750 GeV, not yet reproduced with the new samples (only M = 500 tested).
 - K-factors are NLO-QCD only, without NLL resummation (about 3–7% below the public NLO+NLL wino table); the 2 TeV point agrees within the public uncertainty.
 - Jets and MET are generator-level with a parametrised smearing (no Delphes): the monojet cutflow is not yet closed against the public ATLAS cutflows and MET variations are not yet propagated.
-- Disappearing-track recast: one q/pT smearing bin as in the public recast code; the string bending is taken from Geant4 hits, not from a reconstructed track; no fakes, backgrounds or ATLAS non-helicity veto efficiency.
+- Disappearing-track recast: q/pT smearing binned in pT as in the ATLAS paper (the public recast code takes the first bin, which puts the wino limit ~50 GeV below the official contour); the string bending is taken from Geant4 hits, not from a reconstructed track; no fakes, backgrounds or ATLAS non-helicity veto efficiency.
 - The doublet decays at cτ of a few mm, where the public tracklet map is zero: its disappearing-track yield is 0 and its reach comes from other signatures.
 - Mass splitting and widths use the one-loop splitting at finite M and exclusive static-source channels; the sensitivity to this input is not quantified.
 - The recoil filter (pair pT > 180 GeV) limits the monojet recast to MET ≥ 250 GeV; its kept fraction has not been compared with an independent sample.

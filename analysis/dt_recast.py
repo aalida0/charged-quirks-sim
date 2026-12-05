@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Map-based recast of the ATLAS disappearing-track search (ATLAS-SUSY-2018-19, arXiv:2201.02472, EWK region, sigma_vis < 0.037 fb) for decaying charged quirks.
 Selection and maps as in the public recast of Ramos and Lessa (llprecasting/recastingCodes): MET trigger map, MET > 200, pT(j1) > 100, dphi > 1, tracklet map eff(eta, R_decay),
-smeared tracklet pT > 60 GeV, 0.1 < |eta| < 1.9, dR(track, jet) > 0.4, event eff = trigger x (1 - prod(1 - eff_i)) over the decayed charged quirks (R_decay, eta, pT from Geant4).
+smeared (pT-binned, as the paper) tracklet pT > 60 GeV, 0.1 < |eta| < 1.9, dR(track, jet) > 0.4, event eff = trigger x (1 - prod(1 - eff_i)) over the decayed charged quirks (R_decay, eta, pT from Geant4).
 String effect: the bending angle accumulated inside r < 125 mm minus the magnetic expectation (3.8 T) is turned into a q/pT shift at the ATLAS field (2 T) added to the tracklet
 smearing; 'ideal' = same without it (wino-like). Jets/MET: generator level + parametrised smearing (no Delphes). Normalisation: sigma/N of the sample log x K.
 usage: dt_recast.py <sample dir> <rep> <ATLAS_data dir> <out.csv> [--M 300,500] [--L 30,100,300,1000]  (sample dir: prep/ output + out_ufo/ of transport/run.sh)"""
@@ -12,14 +12,16 @@ ap.add_argument('--M', default='300,500,750,1000,1500'); ap.add_argument('--L', 
 ar = ap.parse_args(); DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
 TRIG, TRK = maps(ar.atl); PAR = params(DATA); rng = np.random.default_rng(2024)
 TRKDET, BSIM, BATL, ESC = [2, 4], 3.8, 2.0, {1, 2}      # ATLAS-like card: PXB = 2, SCT = 4 (hit detectors); sim / ATLAS field (T); transport 'escaped' reasons
-# q/pT smearing: crystal-ball-like core + exponential tails, alpha and sigma in 1/TeV from the ATLAS paper
-# shortcut: one smearing bin (alpha 1.86, sigma 20.94/TeV) for every pT > 10 GeV, as the public recast code does; the paper table has 8 pT bins, use them if that code is fixed
-ALPHA, SIG = 1.86, 20.94
+# q/pT smearing: crystal-ball-like core + exponential tails, (pT lower edge GeV, alpha, sigma in 1/TeV) per pT bin of the ATLAS paper (Table 4).
+# The public recast code returns the first matching bin (20.94/TeV) for every pT; with it the wino limit comes out ~50 GeV below the official contour, the binned values reproduce it.
+PAIRS = [(10., 1.86, 20.94), (15., 1.86, 19.54), (20., 1.86, 18.33), (25., 1.86, 17.01), (35., 1.82, 15.42), (45., 1.66, 14.49), (60., 1.54, 13.90), (100., 1.64, 14.03)]
 def make_sampler(alpha, sigma):
     x = np.linspace(-800., 800., 32001); z = x / sigma
     cdf = np.cumsum(np.where(z < -alpha, np.exp(alpha * (z + alpha / 2)), np.where(z > alpha, np.exp(-alpha * (z - alpha / 2)), np.exp(-z ** 2 / 2)))); cdf /= cdf[-1]
     return lambda u: np.interp(u, cdf, x)
-SMP = make_sampler(ALPHA, SIG)
+SAMP = [(p, make_sampler(al, sg)) for p, al, sg in PAIRS]
+def smear(pt):   # sampler of the highest pT bin below the track pT (pT >= 10 GeV)
+    return [fn for p, fn in SAMP if pt > p][-1]
 
 def quirks(a, i, Lm=125.):
     """decayed charged quirks of event i: pT, pT0 at production, eta, phi, R of the decay, string bending dphis over the path L inside r < Lm"""
@@ -45,7 +47,7 @@ def track_eff(q, jeta, jphi, string):
     eff = look(TRK, q['eta'], q['R'])
     if eff <= 0. or q['pt0'] < 10.: return 0.
     qpt = q['sq'] * 1e3 / q['pt0'] + (1e3 * q['dphis'] / (0.29979 * BATL * q['L']) if string else 0.)
-    ptm = 1e3 / abs(qpt + SMP(q['u']))
+    ptm = 1e3 / abs(qpt + smear(q['pt0'])(q['u']))
     if ptm <= 60. or not 0.1 < abs(q['eta']) < 1.9: return 0.
     return 0. if any(np.hypot(q['eta'] - e, dphi(q['phi'], p)) < 0.4 for e, p in zip(jeta, jphi)) else eff
 
