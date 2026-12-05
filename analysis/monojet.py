@@ -15,6 +15,7 @@ def passes(pt, eta, ph, met, mph, cut):
 rows = []
 for M in [int(m) for m in ar.M.split(',')]:
     for rep in ('doublet', 'triplet'):
+        if not os.path.isdir(f'{ar.base}/M{M}/{rep}'): continue   # one multiplet per sample dir is fine
         tot = {c: 0. for c in LIM}; err = dict(tot); per = {}
         for ch in ('dy', 'w') + (('nn',) if rep == 'doublet' else ()):
             sg, n, jm = sample(ar.base, rep, M, ch); sc = sg / n * K(KF, rep, ch, M); acc = {c: 0 for c in LIM}
