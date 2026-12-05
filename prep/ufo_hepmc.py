@@ -40,6 +40,7 @@ def process(ev, M, pt_min):
     return keep, mass_ok, ('nn', 'w', 'dy')[sum(p in CH for _, p in fin)], 'doublet' if abs(fin[0][1]) in DOUBLET else 'triplet'
 
 def convert(M, out, pt_min, fins, sigma_pb=None):
+    os.makedirs(out, exist_ok=True)
     outs = {}; n = collections.Counter(); kept = collections.Counter(); ids = collections.defaultdict(collections.Counter); reps = set(); xs = []; header = []
     for fin in fins:
         nf = 0; sig = None; ev = None; head = True
