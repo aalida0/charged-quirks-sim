@@ -11,7 +11,7 @@ def parse(path):
         elif ev is None: continue
         elif l.startswith('W '): ev['W'] = l
         elif l.startswith('A 0 GenCrossSection'): ev['A'] = l
-        elif l.startswith('V '): f = l.split(); ev['V'][f[1]] = l[l.index('@'):].rstrip()
+        elif l.startswith('V '): f = l.split(); ev['V'][f[1]] = l[l.index('@'):].rstrip() if '@' in l else ''  # no position = origin
         elif l.startswith('P ') and l.split()[-1] == '1' and abs(int(l.split()[3])) in (17, 18): ev['P'].append(l.split())
     if ev: yield ev
 def main(fin, fout):
